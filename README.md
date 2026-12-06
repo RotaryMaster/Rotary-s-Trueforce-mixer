@@ -8,7 +8,7 @@
 > Projeto independente de pesquisa e desenvolvimento para gerenciamento de Force Feedback, TrueForce sintetizado por telemetria e efeitos táteis em simuladores. O foco atual é o Logitech G923 PlayStation/PC no Linux, inicialmente com Assetto Corsa.
 
 **Snapshot documental:** 6 de dezembro de 2026.  
-**English summary:** A native Linux haptics project building on the LogiWheel ecosystem, with per-effect gain and FFB linkage, safe output coordination, automatic car profiles, future KDE and in-game interfaces, and optional cockpit haptics expansion. The existing experimental in-game master intensity control was tested; RH01 is a candidate awaiting local compilation and verification, not a released product.
+**English summary:** A native Linux haptics project building on the LogiWheel ecosystem, with per-effect gain and FFB linkage, safe output coordination, automatic car profiles, future KDE and in-game interfaces, and optional cockpit haptics expansion. The existing experimental in-game master intensity control was tested; RH01 passed 200 local Rust tests and the release build; it has not been installed or physically validated.
 
 > [!IMPORTANT]
 > Este repositório ainda não contém uma distribuição instalável do mixer. Não é um driver oficial Logitech. Não substitua seu driver funcional nem teste amplitudes elevadas com base apenas nesta documentação.
@@ -49,7 +49,7 @@
 | TrueForce In-Game ON/OFF e intensidade | ✅ Testado em corrida |
 | Presets global e por carro (AC11M) | ✅ Salvamento e restauração observados |
 | Ganhos individuais no upstream | ✅ Configuração existente no código; aplicação dinâmica pendente |
-| RH01: ganho/vínculo individual e recarga dinâmica | 🧪 Candidato preparado, compilação/instalação local não confirmadas |
+| RH01: ganho/vínculo individual e recarga dinâmica | ✅ 200 testes Rust e build release aprovados; instalação e validação física pendentes |
 | LEDs de RPM | ⚠️ Não acompanham corretamente RPM |
 | Fidelidade de centralização com stream ativo | ⚠️ Investigação aberta |
 | Motor, rev limiter, desaceleração e marchas | ⚠️ Efeitos existentes, distinção/intensidade insatisfatórias |
@@ -160,6 +160,17 @@ Nenhuma fusão integral nem importação de código TF4ALL foi confirmada até e
 
 ## Diagnóstico e resultados
 
+### RH01 — compilação isolada (06/12/2026)
+
+- Revisão base: `972274bdce293419c058eb10b796feb232bfd9ef`.
+- 200 testes Rust aprovados, zero falhas (incluindo `rh01_parse`, `rh01_independent` e `rh01_render_isolated`). Build release: 6,18 s.
+- SHA-256 do candidato: `9cc57b30d197906e82a64f9e564046800b427240ce80e34a0ec6490daf3b90a7`.
+- SHA-256 do daemon AC11L instalado e preservado: `3e5a7fc58ea96639d64500e3d8824e146303457b7974af277de56f981f6813b7`.
+- `wheel_ffb_game_gain` ausente nas três interfaces do G923 PS. A [documentação upstream](https://github.com/mescon/logitech-trueforce-linux-driver/blob/master/docs/SYSFS_API.md) confirma que o modelo utiliza atributos clássicos; `gain` é o ganho master do volante, não o ganho por aplicação. `ffb_output` é força instantânea, não percentual.
+- A vinculação por efeito foi validada matematicamente nos testes, mas a fonte do ganho real do jogo ainda não foi validada. Investigar `ac.getCarFFB()` e a API CSP; não interpretar o fallback em 100% como leitura real.
+- Resultado: `RH01_CANDIDATO_COMPILADO_NAO_INSTALADO`. Kernel, daemon instalado, configuração e GUI permaneceram inalterados.
+
+
 ### AC11L — controle em tempo real
 
 O daemon experimental adicionou leitura periódica do ganho individual do jogo (intervalo de 500 ms), transições positivas suavizadas, desligamento imediato e retorno do modo somente RPM para stream ativo. Dois testes específicos de parsing e rampa passaram; não houve confirmação de execução da suíte completa nessa etapa.
@@ -258,7 +269,7 @@ Planeja-se suporte futuro a Logitech RS50, pedais SimJack e bass shakers, com ca
 | AC11M | Presets por carro/global Alpha 0.2a; testes de salvamento e ON/OFF |
 | AC11N | Auditoria de efeitos, ganhos e problemas percebidos |
 | Experimento gamepads RH02B | FF_RUMBLE validado; expansão adiada |
-| RH01 (núcleo do mixer) | Candidato isolado para ganhos/vínculos individuais e recarga; compilação e testes locais pendentes |
+| RH01 (núcleo do mixer) | Candidato isolado compilado: 200 testes aprovados, zero falhas; build release 6,18 s; ainda não instalado |
 | RH02 (roadmap núcleo) | Motor, desaceleração, rev limiter e marcha |
 | RH03 (roadmap núcleo) | Pesquisa CSP Bridge, LEDs e fidelidade FFB |
 | RH04 (roadmap núcleo) | Interfaces KDE e In-Game sincronizadas |
