@@ -7,11 +7,47 @@
 
 > Projeto independente de pesquisa e desenvolvimento para gerenciamento de Force Feedback, TrueForce sintetizado por telemetria e efeitos táteis em simuladores. O foco atual é o Logitech G923 PlayStation/PC no Linux, inicialmente com Assetto Corsa.
 
-**Snapshot documental:** 6 de dezembro de 2026.  
-**English summary:** A native Linux haptics project building on the LogiWheel ecosystem, with per-effect gain and FFB linkage, safe output coordination, automatic car profiles, future KDE and in-game interfaces, and optional cockpit haptics expansion. The existing experimental in-game master intensity control was tested; RH01 passed 200 local Rust tests and the release build; it has not been installed or physically validated.
+**Atualização documental:** 13 de dezembro de 2026. Histórico original de 6/12 preservado abaixo.  
+**Historical English summary (06 Dec):** A native Linux haptics project building on the LogiWheel ecosystem, with per-effect gain and FFB linkage, safe output coordination, automatic car profiles, future KDE and in-game interfaces, and optional cockpit haptics expansion. The existing experimental in-game master intensity control was tested; RH01 passed 200 local Rust tests and the release build; it has not been installed or physically validated.
 
 > [!IMPORTANT]
 > Este repositório ainda não contém uma distribuição instalável do mixer. Não é um driver oficial Logitech. Não substitua seu driver funcional nem teste amplitudes elevadas com base apenas nesta documentação.
+
+## Estado atual e roadmap prioritário — 13/12/2026
+
+> Este registro atual substitui as avaliações de progresso do snapshot histórico de 06/12 abaixo. Não constitui release instalável. Os experimentos locais ainda precisam ser consolidados e publicados com licenciamento compatível.
+
+**Baseline:** Bazzite KDE, GE-Proton11-16, CSP 0.3.2-preview2 build 4305, Pure 3.59 LCS, Logitech G923 PS/PC (046d:c266, 900°), FreeJoy JACK-SQ. Carro de referência: Alfa Romeo Giulia QV manual (`ks_alfa_giulia_qv`).
+
+| Prioridade | Trabalho | Estado e critério |
+|---|---|---|
+| P0 | LEDs físicos G923 PS/PC | Não funcionam no equipamento testado. Comparar transporte clássico, framing HID, exclusividade e captura Windows/G HUB ou ferramenta conhecida; validar cada par e apagamento, com e sem stream TrueForce, antes de integrar RPM. Não confundir sucesso de escrita com iluminação. |
+| P0 | Base reproduzível e GitHub | Consolidar RH04D6b + mudanças LAB efetivamente instaladas, registrar hashes e versões, manter backup e rollback. Código derivado ainda não publicado. |
+| P1 | Curvas rápidas | Usuário relata perda tátil a partir de ~19° sob aceleração. LAB04: RMS motor 4,430% (0–10°) vs 4,431% (19–25°); pico FFB mediano 8,487% vs 49,226%. Não comprova perda digital antes do hardware. Investigar carga/saída e validar compensação seletiva LAB05 (não testada). Preservar chicanes, desaceleração e torque direcional. |
+| P1 | Marchas | Suavização e separação experimental confirmadas pelo usuário. Reforço opcional LAB05 não testado. |
+| P1 | Corte e demais efeitos | Limitador em neutro/primeira insatisfatório; flag de corte AC disponível. LAB05 não testado. ABS, tração, textura e outros canais sem sinal na captura; auditar relay antes de ajustar ganhos. |
+| P1 | Captura e UI | LAB04 registrou 9.723 linhas e 7.532 janelas únicas; monitor de camadas funcional. Interface Python insatisfatória; CSP Lua piloto, manifesto corrigido, renderização final não validada. Figma: [design editável](https://www.figma.com/design/yb70LvL7PxdvAAU8rjRzxx). Ângulo físico persistente, explicações e captura independente obrigatórios. |
+| P2 | Embreagem e ignição | CL02 ativou STALLING no INI do usuário; controle de marcha lenta/acoplamento insatisfatório. Comparar nativo OFF/ON; avaliar APIs do CSP instalado e física avançada em modo offline. Separar atrito, acoplamento, arrancada, partida, ignição, stall e desligamento. Não misturar correções de física e haptics. |
+| P2 | Dual Clutch / Launch Assist | Função específica do G923; validar suporte PS/PC e protocolo, separado da arrancada simulada. |
+| P2 | Mixer por fonte | Nativo / TrueForce / ambos / OFF por efeito quando fontes isoláveis; FFB fundamental sempre preservado. |
+| P3 | Desktop Linux/Windows | Backend único por sistema; perfis completos por jogo/carro/dispositivo, sincronização bidirecional com in-game, salvamento em tempo real, remapeamento posterior, sem escritores HID concorrentes. |
+| P4 | Expansões | EQ, VR, RS50, SimJack, gamepads e transdutores auxiliares; manter fora do caminho crítico. |
+
+### Regras de validação
+
+- Congelar o comportamento já aprovado antes de testar outra hipótese; um experimento por vez, desligado por padrão, rollback.
+- Não declarar LED funcional sem confirmação física, nem intensidade digital como vibração mecânica medida.
+- Capturas de diagnóstico em memória/armazenamento temporário, exportação explícita, relatórios com cópia automática para clipboard KDE; evitar gravações desnecessárias.
+- Não modificar a instalação Windows nem a base imutável do Bazzite. Preservar os limites de saída e o FFB fundamental.
+- Sincronizar o registro documental ao concluir cada etapa. Publicar código somente após conferir origem e licenciamento; não relicenciar GPL-2.0-only como Apache-2.0.
+
+### Referências para LEDs
+
+- [Driver Linux e histórico de G923](https://github.com/mescon/logitech-trueforce-linux-driver/blob/master/CHANGELOG.md): suporte clássico, confirmação anterior do par interno em c266, não equivale a validação no equipamento atual.
+- [ForzaG29Leds](https://github.com/mathewpalmer17/ForzaG29Leds): alternativa Windows via HID direto; documenta framing e limitações do SDK. Modelo PS listado como c267, portanto não prova funcionamento em c266.
+- [Logitech Developer Alliance](https://www.logitechg.com/en-us/programs/developer-alliance.html): SDK de volante, interface pública, não especificação completa de transporte.
+
+---
 
 ## Sumário
 
