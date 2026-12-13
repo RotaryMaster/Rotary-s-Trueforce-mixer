@@ -21,7 +21,7 @@
 
 | Prioridade | Trabalho | Estado e critério |
 |---|---|---|
-| P0 | LEDs físicos G923 PS/PC | Não funcionam no equipamento testado. Comparar transporte clássico, framing HID, exclusividade e captura Windows/G HUB ou ferramenta conhecida; validar cada par e apagamento, com e sem stream TrueForce, antes de integrar RPM. Não confundir sucesso de escrita com iluminação. |
+| P0 | LEDs físicos G923 PS/PC | P0 aberto. RH04LED02/03.1: HID++ 0x807A detectado no c266 (índice 0x11, interface 01, cinco indicadores lógicos); modo 2 confirmado, retorno RPM zerado, máscara direta 0x1F confirmada por leitura de retorno, mas acendimento normal não validado. Usuário relata LEDs acendendo em giros bruscos e, no Dual Clutch nativo, iluminação instável de várias cores que estabiliza ao pressionar X. Investigar estado do firmware e possível intermitência elétrica/mecânica sem desmontagem; não repetir comandos às cegas. Validar iluminação física e coexistência com TrueForce antes de integrar RPM. Windows não é pré-requisito. |
 | P0 | Base reproduzível e GitHub | Consolidar RH04D6b + mudanças LAB efetivamente instaladas, registrar hashes e versões, manter backup e rollback. Código derivado ainda não publicado. |
 | P1 | Curvas rápidas | Usuário relata perda tátil a partir de ~19° sob aceleração. LAB04: RMS motor 4,430% (0–10°) vs 4,431% (19–25°); pico FFB mediano 8,487% vs 49,226%. Não comprova perda digital antes do hardware. Investigar carga/saída e validar compensação seletiva LAB05 (não testada). Preservar chicanes, desaceleração e torque direcional. |
 | P1 | Marchas | Suavização e separação experimental confirmadas pelo usuário. Reforço opcional LAB05 não testado. |
